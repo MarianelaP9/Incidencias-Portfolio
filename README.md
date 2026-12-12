@@ -43,7 +43,7 @@ Activar el entorno en PowerShell:
 .\.venv\Scripts\Activate.ps1
 ```
 
-En Linux/macOS: `source .venv/bin/activate`. Luego:
+En Linux/macOS: `source .venv/bin/activate`. Si no activa el entorno en Windows, use `.venv\Scripts\python.exe` en lugar de `python`. Luego:
 
 ```sh
 python -m pip install -r requirements.txt
@@ -61,6 +61,8 @@ La configuración se genera en `.env`, también ignorado. La base usa el nombre/
 Detener el servidor con Ctrl+C y la base con `docker compose down`, conservando el volumen. No se requieren servicios externos ni despliegues.
 
 ## Verificación
+
+**Actions aprobado:** 13 pruebas sobre PostgreSQL y 17 pasos de navegador; migraciones, Django check, revisión de dependencias y Gitleaks aprobados.
 
 ```sh
 python manage.py check

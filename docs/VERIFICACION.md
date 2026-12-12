@@ -17,7 +17,7 @@ Django check aprobado, migraciones aplicadas exclusivamente en la base de esta c
 
 Consulta OSV de los seis paquetes de ejecución fijados: sin avisos para las versiones elegidas en esta revisión. No incluye una garantía sobre vulnerabilidades futuras ni todos los paquetes de herramientas.
 
-**17 pasos de navegador aprobados** sobre la aplicación real en Edge: inicio neutral, login y panel de cada rol, catálogo autenticado, cierre de sesión y una captura en viewport móvil. No se usó un backend simulado ni se permitieron solicitudes a servicios externos. CI: pendiente de primera publicación.
+**17 pasos de navegador aprobados** sobre la aplicación real en Edge: inicio neutral, login y panel de cada rol, catálogo autenticado, cierre de sesión y una captura en viewport móvil. No se usó un backend simulado ni se permitieron solicitudes a servicios externos. **CI aprobado en Ubuntu**: [ejecución 49033853944](https://github.com/MarianelaP9/Incidencias-Portfolio/actions/runs/49033853944), código `f3c0724`. Se verificaron instalación fijada, consulta de seis dependencias sin avisos, Gitleaks sin hallazgos, migraciones en base vacía, semillas idempotentes, Django check, 13 pruebas y 17 pasos de navegador en Chromium. Las capturas y JSON de resultados están disponibles como artefacto temporal del run; también se guardaron privadamente. Los cambios posteriores son documentales.
 
 ## Alcance
 
