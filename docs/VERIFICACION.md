@@ -8,7 +8,7 @@ Fuente: RAR proporcionado por la usuaria, SHA-256 `719e4c592e2ac4c8e63665f06b4c1
 - Contraseñas hasheadas, renovación e invalidación de sesión, verificación de cuentas activas y rol del servidor.
 - Recuperación sin almacenar la contraseña generada en su historial; cierre de sesión real desde los enlaces existentes.
 - Recursos institucionales y adjuntos originales retirados; icono neutral y contexto académico colectivo.
-- Referencias de plantillas normalizadas para Linux, sin cambiar su diseño ni CSS.
+- Referencias de plantillas normalizadas para Linux, sin cambiar su diseño ni CSS; zona horaria canónica America/Santiago, equivalente al alias heredado Chile/Continental ausente en el runner.
 - Django 5.2.4 a 5.2.20 LTS, psycopg2-binary 2.9.10 a 2.9.13 para compatibilidad con Python actual, Pillow 12.0.0 a 13.0.0 y sqlparse 0.5.3 a 0.6.1 para corregir avisos vigentes. Las versiones se fijan en requirements.txt. [Django LTS](https://www.djangoproject.com/download/) · [Aviso Pillow](https://osv.dev/vulnerability/GHSA-22hg-r758-rrw9).
 
 ## Resultados locales
