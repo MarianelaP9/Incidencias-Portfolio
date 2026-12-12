@@ -1,0 +1,71 @@
+{% extends 'direccion/base_direccion.html' %} 
+{% block title %}Incidencias {{ estado_titulo }}{% endblock %}
+
+{% block content %}
+<h2>Listado de Incidencias: {{ estado_titulo }}</h2>
+<p>Mostrando todas las incidencias de tu dirección con estado "{{ estado_titulo }}".</p>
+
+{% if messages %}
+    {% for message in messages %}
+        <p style="color: {% if message.tags == 'success' %}green{% else %}red{% endif %}; font-weight: bold;">
+            {{ message }}
+        </p>
+    {% endfor %}
+{% endif %}
+
+<table class="user-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Nombre Incidencia</th>
+      <th>Departamento</th>
+      <th>Creador (Territorial)</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for i in incidencias %}
+      <tr>
+        <td>{{ i.id }}</td>
+        <td>{{ i.nombre_incidencia }}</td>
+        <td>{{ i.departamento_incidencia.nombre_departamento }}</td>
+        <td>{{ i.territorial_creador.nombre|default:'N/A' }}</td>
+        <td class="action-buttons">
+          
+          <a href="{% url 'dir_ver_incidencia' i.id %}" class="btn btn-sm btn-info">Ver</a>
+          
+          {% if i.estado == 'Abierta' %}
+            <form action="{% url 'dir_derivar_incidencia' i.id %}" method="POST" class="inline-form">
+				{% csrf_token %}
+				<select name="cuadrilla_id" class="form-control-sm" required>
+					<option value="">Derivar a Cuadrilla...</option>
+					{% for c in cuadrillas %} 
+					<option value="{{ c.id }}">{{ c.nombre }} ({{ c.departamento_asociado.nombre_departamento }})</option>
+					{% endfor %}
+				</select>
+				<button type="submit" class="btn btn-success btn-sm">Derivar</button>
+			</form>
+          {% endif %}
+
+          {% if i.estado == 'Abierta' %}
+          <a href="{% url 'dir_rechazar_incidencia' i.id %}" class="btn btn-sm btn-danger" onclick="return confirm('¿Seguro que deseas rechazar esta incidencia?');">
+            Rechazar
+          </a>
+          {% endif %}
+
+          {% if i.estado == 'Abierta' or i.estado == 'Rechazada' %}
+          <a href="{% url 'dir_editar_incidencia' i.id %}" class="btn btn-sm btn-warning">Editar</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">No hay incidencias con este estado.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<a href="{% url 'dashboard_direccion' %}" 
+      class="btn btn-secondary"
+      style="margin-right:8px;margin-bottom:6px;">Volver</a>
+      
+{% endblock %}

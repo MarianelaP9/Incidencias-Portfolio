@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Login para perfil: {{ perfil }}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <div class="formulario-departamento">
+    <h2>Login para perfil: {{ perfil }}</h2>
+
+    {% if error %}
+      <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{% url 'login_por_perfil' perfil=perfil %}">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label for="correo">Correo:</label>
+        <input type="email" id="correo" name="correo" required>
+      </div>
+
+      <div class="form-group">
+        <label for="contraseña">Contraseña:</label>
+        <input type="password" id="contraseña" name="contraseña" required>
+      </div>
+
+      <input type="hidden" name="perfil" value="{{ perfil }}">
+
+      <div class="form-actions">
+        <button type="submit" name="accion" value="ingresar" class="btn btn-primary">Ingresar</button>
+        <a href="/" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+
+    <div class="form-footer">
+      <a href="/secpla/recuperar_cuenta/?perfil={{ perfil }}" class="btn btn-link">¿Olvidaste tu contraseña?</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

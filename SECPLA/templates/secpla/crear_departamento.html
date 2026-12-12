@@ -1,0 +1,53 @@
+{% extends 'base_secpla.html' %}
+
+{% block title %}Crear nuevo Departamento{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <div class="formulario-departamento">
+    <h2>Crear nuevo Departamento</h2>
+
+    {% if error %}
+      <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label>Nombre Departamento:</label>
+        <input type="text" name="nombre_departamento" required>
+      </div>
+
+      <div class="form-group">
+        <label>Nombre Encargado:</label>
+        <input type="text" name="nombre_encargado" required>
+      </div>
+
+      <div class="form-group">
+        <label>Correo Encargado:</label>
+        <input type="email" name="correo_encargado" required>
+      </div>
+
+      <div class="form-group">
+        <label>Dirección Departamento:</label>
+        {% if direcciones %}
+          <select name="direccion_departamento" required>
+            <option value="">Seleccione una dirección</option>
+            {% for direccion in direcciones %}
+              <option value="{{ direccion.id }}">{{ direccion.nombre_direccion }}</option>
+            {% endfor %}
+          </select>
+        {% else %}
+          <div class="alert alert-warning">No hay direcciones disponibles. Cree una primero.</div>
+        {% endif %}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-secondary">Crear</button>
+        <a href="/perfil/secpla/" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

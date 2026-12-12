@@ -1,0 +1,95 @@
+{% extends 'departamento/base_departamento.html' %}
+{% block title %}Listado de Incidencias - Departamento{% endblock %}
+
+{% block content %}
+<div class="section-container">
+  <div class="section-header">
+    <h2>Listado de Incidencias</h2>
+  </div>
+
+  <div class="stats-header">
+    <h3>Filtrar por estado:</h3>
+    <div class="form-actions">
+      <a href="{% url 'dep_listar_incidencias' %}"
+        class="btn {% if not estado_filtro %}btn-primary{% else %}btn-secondary{% endif %}"
+        style="margin-right:8px;margin-bottom:6px;">
+        Todas
+      </a>
+      {% for value, label in estado_choices %}
+        <a href="{% url 'dep_listar_incidencias' %}?estado={{ value }}" 
+          class="btn {% if estado_filtro == value %}btn-primary{% else %}btn-secondary{% endif %}"
+          style="margin-right:8px;margin-bottom:6px;">
+          {{ label }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="user-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre Incidencia</th>
+          <th>Descripción</th>
+          <th>Creador</th>
+          <th>Prioridad</th>
+          <th>Fecha</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inc in incidencias %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ inc.nombre_incidencia }}</td>
+            <td>{{ inc.descripcion|truncatewords:15 }}</td>
+            <td>{{ inc.territorial_creador.nombre|default:'N/A' }}</td>
+            <td>{{ inc.prioridad }}</td>
+            <td>{{ inc.fecha_creacion|date:"d/m/Y" }}</td>
+            <td>
+              {% if inc.estado == "Finalizada" or inc.estado == "Cerrada" %}
+                <span class="estado-activo">{{ inc.estado }}</span>
+              {% elif inc.estado == "Rechazada" %}
+                <span class="estado-inactivo">{{ inc.estado }}</span>
+              {% else %}
+                <span class="estado-pendiente">{{ inc.estado }}</span>
+              {% endif %}
+            </td>
+            <td class="action-buttons">
+              <a href="{% url 'ver_incidencia_departamento' inc.id %}" class="btn btn-sm btn-info">Ver</a>
+              <a href="{% url 'editar_incidencia_departamento' inc.id %}" class="btn btn-sm btn-warning">Editar
+            </a>
+              {% if inc.estado == 'Abierta' %}
+                <form action="{% url 'derivar_incidencia' inc.id %}" method="POST" class="inline-form">
+                  {% csrf_token %}
+                  <select name="cuadrilla_id" class="form-control-sm" required>
+                    <option value="">Derivar a...</option>
+                    {% for c in cuadrillas %}
+                      <option value="{{ c.id }}">{{ c.nombre }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-primary">Derivar</button>
+                </form>
+                <a href="{% url 'rechazar_incidencia' inc.id %}" class="btn btn-sm btn-danger" 
+                   onclick="return confirm('¿Estás seguro de RECHAZAR esta incidencia?');">Rechazar</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="text-center">
+              No hay incidencias {% if estado_filtro %}en estado {{ estado_filtro }}{% else %}asignadas al departamento{% endif %}.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="form-actions">
+    <a href="{% url 'dashboard_departamento' %}" class="btn btn-secondary">Volver</a> 
+  </div>
+</div>
+{% endblock %}

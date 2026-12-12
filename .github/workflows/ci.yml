@@ -1,0 +1,68 @@
+name: Verificación de Incidencias
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md", "docs/capturas/**"]
+  pull_request:
+    branches: [main]
+    paths-ignore: ["**/*.md", "docs/capturas/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verification:
+    name: Django, seguridad y navegador local
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+      - name: Dependencias fijadas y avisos públicos
+        run: |
+          python -m pip install -r requirements.txt -r requirements-dev.txt
+          python scripts/audit_dependencies.py
+      - name: Gitleaks sobre el árbol público
+        run: |
+          mkdir /tmp/incidencias-public
+          git archive HEAD | tar -x -C /tmp/incidencias-public
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_checksums.txt -o /tmp/checksums.txt
+          EXPECTED="$(awk '/gitleaks_8.30.1_linux_x64.tar.gz$/ {print $1}' /tmp/checksums.txt)"
+          test -n "$EXPECTED"
+          echo "$EXPECTED  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks dir /tmp/incidencias-public --redact --no-banner
+      - name: Base independiente y datos ficticios
+        id: database
+        run: |
+          python scripts/init_demo.py
+          docker compose up -d --wait
+          python manage.py migrate --noinput
+          python manage.py seed_portfolio
+          python manage.py seed_portfolio
+      - name: Comprobación, migraciones y pruebas de seguridad
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+          python manage.py test portfolio_tests --noinput
+      - name: Recorridos reales de cinco roles
+        run: |
+          python -m playwright install --with-deps chromium
+          python manage.py runserver 127.0.0.1:5500 --noreload > .local/server.log 2>&1 &
+          python scripts/browser_smoke.py
+      - name: Capturas sintéticas y resultados aprobados
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: incidencias-evidencia-demo
+          path: |
+            docs/capturas/*.png
+            .local/browser-results.json
+            .local/dependency-audit.json
+          retention-days: 1
+      - name: Detener solo los contenedores de este proyecto
+        if: ${{ always() && steps.database.outcome != 'skipped' }}
+        run: docker compose down

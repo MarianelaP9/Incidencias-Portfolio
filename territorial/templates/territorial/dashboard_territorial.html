@@ -1,0 +1,82 @@
+{% extends 'territorial/base_territorial.html' %} 
+{% load static %}
+
+{% block title %}Dashboard Territorial{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+  <h1>Bienvenido/a, {{ request.session.usuario_activo.nombre }} {{ request.session.usuario_activo.apellido }}</h1>
+  <h3>Perfil: Territorial</h3>
+</div>
+
+<div class="stats-container">
+  <div class="card">Total Incidencias: {{ resumen.total }}</div>
+  <div class="card">Abiertas: {{ resumen.abiertas }}</div>
+  <div class="card">Derivadas: {{ resumen.derivadas }}</div>
+  <div class="card">Rechazadas: {{ resumen.rechazadas }}</div>
+  <div class="card">En proceso: {{ resumen.proceso }}</div>
+  <div class="card">Finalizadas: {{ resumen.finalizadas }}</div>
+  <div class="card">Cerradas: {{ resumen.cerradas }}</div>
+</div>
+
+<div class="section-container">
+    <div class="section-header">
+    <h2>Últimas Incidencias</h2>
+    <a href="{% url 'crear_incidencia' %}" class="btn btn-secondary">Crear</a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="user-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          <th>Dirección</th>
+          <th>Departamento</th>
+          <th>Prioridad</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in incidencias %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ i.nombre_incidencia }}</td>
+            <td>{{ i.descripcion }}</td>
+            <td>{{ i.direccion_incidencia.nombre_direccion }}</td>
+            <td>{{ i.departamento_incidencia.nombre_departamento }}</td>
+            <td>{{ i.prioridad }}</td>
+            <td>
+              {% if i.estado == "Finalizada" or i.estado == "Cerrada" %}
+                <span class="estado-activo">{{ i.estado }}</span>
+              {% elif i.estado == "Rechazada" %}
+                <span class="estado-inactivo">{{ i.estado }}</span>
+              {% else %}
+                <span class="estado-pendiente">{{ i.estado }}</span>
+              {% endif %}
+            </td>
+            <td class="action-buttons">
+				<a href="{% url 'ver_incidencia_territorial' i.id %}" class="btn btn-sm btn-info">Ver</a>
+              {% if i.estado == 'Abierta' or i.estado == 'Rechazada' %}
+                <a href="{% url 'editar_incidencia' i.id %}" class="btn btn-sm btn-warning">Editar</a>
+                {% if i.estado == 'Abierta' %}
+                  <a href="{% url 'eliminar_incidencia' i.id %}" class="btn btn-sm btn-danger">Eliminar</a>
+                {% endif %}
+              {% else %}
+                 <span class="text-muted">Solo lectura</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8">No hay incidencias registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <a href="{% url 'listar_incidencias_territorial' %}" class="ver-todo">Ver todo</a>
+</div>
+
+{% endblock %}

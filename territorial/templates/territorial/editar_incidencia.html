@@ -1,0 +1,172 @@
+{% extends 'territorial/base_territorial.html' %}
+{% load static %}
+
+{% block title %}Editar Incidencia{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <div class="formulario-departamento">
+    <h2>Editar Incidencia: {{ incidencia.nombre_incidencia }}</h2>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label>Título de la Incidencia *</label>
+        <input type="text" name="nombre_incidencia" value="{{ incidencia.nombre_incidencia }}" required>
+      </div>
+
+      <div class="form-group">
+        <label>Descripción *</label>
+        <textarea name="descripcion" rows="4" required style="font-size:14px;">{{ incidencia.descripcion }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Tipo de Incidencia *</label>
+        <select name="tipo_incidencia" required>
+          <option value="">Seleccione un tipo</option>
+          {% for tipo in tipos_incidencia %}
+            <option value="{{ tipo.id }}" {% if incidencia.tipo_incidencia.id == tipo.id %}selected{% endif %}>
+              {{ tipo.nombre }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="ubicacion">Ubicación *</label>
+        <input type="text" name="ubicacion" id="ubicacion" value="{{ incidencia.ubicacion|default_if_none:'' }}" required 
+             placeholder="Ej: Las Condes, Avenida Kennedy, #1234">
+      </div>
+
+      <div class="form-group">
+        <label>Dirección *</label>
+        <select id="direccion_incidencia" name="direccion_incidencia" required onchange="cargarDepartamentos()">
+          <option value="">Seleccione una dirección</option>
+          {% for direccion in direcciones %}
+            <option value="{{ direccion.id }}" {% if incidencia.direccion_incidencia.id == direccion.id %}selected{% endif %}>
+              {{ direccion.nombre_direccion }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Departamento *</label>
+        <select id="departamento_incidencia" name="departamento_incidencia" required>
+          <option value="">Seleccione un departamento</option>
+          {% for departamento in departamentos %}
+            <option value="{{ departamento.id }}" {% if incidencia.departamento_incidencia.id == departamento.id %}selected{% endif %}>
+              {{ departamento.nombre_departamento }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Prioridad</label>
+        <select name="prioridad">
+          <option value="Baja" {% if incidencia.prioridad == 'Baja' %}selected{% endif %}>Baja</option>
+          <option value="Normal" {% if incidencia.prioridad == 'Normal' %}selected{% endif %}>Normal</option>
+          <option value="Alta" {% if incidencia.prioridad == 'Alta' %}selected{% endif %}>Alta</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Datos del Vecino</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" name="datos_vecino_nombre" value="{{ datos_vecino_nombre|default_if_none:'' }}" placeholder="Nombre" style="flex:1; min-width:180px;">
+          <input type="text" name="datos_vecino_celular" value="{{ datos_vecino_celular|default_if_none:'' }}" placeholder="Celular" style="width:160px;">
+          <input type="email" name="datos_vecino_email" value="{{ datos_vecino_email|default_if_none:'' }}" placeholder="Email" style="flex:1; min-width:180px;">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Archivos Adjuntos</label>
+      </div>
+
+      <div style="margin-bottom: 10px;">
+        <label>Imagen:</label>
+        <input type="file" name="imagen" accept="image/*">
+      </div>
+      
+      <div style="margin-bottom: 10px;">
+        <label>Video:</label>
+        <input type="file" name="video" accept="video/*" value="{{ incidencia.video|default_if_none:'' }}">
+	  </div>
+    
+      <div style="margin-bottom: 10px;">
+        <label>Audio:</label>
+        <input type="file" name="audio" accept="audio/*" value="{{ incidencia.audio|default_if_none:'' }}">
+      </div>
+
+      <div class="form-group">
+        <label>Estado actual:</label>
+        <strong>
+          {% if incidencia.estado == "Abierta" %}
+            <span class="estado-activo">{{ incidencia.estado }}</span>
+          {% elif incidencia.estado == "Rechazada" %}
+            <span class="estado-inactivo">{{ incidencia.estado }}</span>
+          {% else %}
+			  {{ incidencia.estado }}
+		  {% endif %}
+        </strong>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+        <a href="{% url 'dashboard_territorial' %}" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function cargarDepartamentos() {
+  const direccionId = document.getElementById('direccion_incidencia').value;
+  const departamentoSelect = document.getElementById('departamento_incidencia');
+
+  if (!direccionId) {
+    departamentoSelect.innerHTML = '<option value="">Seleccione una dirección primero</option>';
+    departamentoSelect.disabled = true;
+    return;
+  }
+
+  departamentoSelect.innerHTML = '<option value="">Cargando...</option>';
+  
+  fetch(`/territorial/api/departamentos/${direccionId}/`)
+    .then(response => response.json())
+    .then(data => {
+      departamentoSelect.innerHTML = '<option value="">Seleccione un departamento</option>';
+      
+      data.forEach(dep => {
+        const option = document.createElement('option');
+        option.value = dep.id;
+        option.text = dep.nombre;
+        departamentoSelect.appendChild(option);
+      });
+
+      departamentoSelect.disabled = false;
+      
+      const currentDeptId = "{{ incidencia.departamento_incidencia.id }}";
+      if (currentDeptId) {
+        departamentoSelect.value = currentDeptId;
+      }
+    })
+    .catch((error) => {
+      console.error('Error:', error);
+      departamentoSelect.innerHTML = '<option value="">Error al cargar departamentos</option>';
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  cargarDepartamentos();
+});
+</script>
+{% endblock %}

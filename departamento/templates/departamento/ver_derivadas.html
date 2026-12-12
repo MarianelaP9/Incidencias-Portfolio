@@ -1,0 +1,65 @@
+{% extends 'departamento/base_departamento.html' %}
+{% block title %}Incidencias Derivadas - Departamento{% endblock %}
+
+{% block content %}
+<div class="section-container">
+  <div class="section-header">
+    <h2>Incidencias Derivadas - Departamento</h2>
+  </div>
+  
+  <div class="stats-header">
+    <p><strong>Departamento:</strong> {{ usuario_activo.nombre }} {{ usuario_activo.apellido }}</p>
+    <p><strong>Total Derivadas:</strong> {{ incidencias|length }}</p>
+  </div>
+
+  {% if incidencias %}
+  <div class="table-responsive">
+    <table class="user-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre Incidencia</th>
+          <th>Descripción</th>
+          <th>Cuadrilla Asignada</th>
+          <th>Fecha Derivación</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for incidencia in incidencias %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ incidencia.nombre_incidencia }}</td>
+          <td>{{ incidencia.descripcion }}</td>
+          <td>
+            {% if incidencia.cuadrilla_asignada %}
+              {{ incidencia.cuadrilla_asignada.nombre }} {{ incidencia.cuadrilla_asignada.apellido }}
+            {% else %}
+              <span class="text-muted">Sin asignar</span>
+            {% endif %}
+          </td>
+          <td>{{ incidencia.fecha_derivacion|date:"d/m/Y H:i" }}</td>
+          <td>
+            <span class="estado-pendiente">Derivada</span>
+          </td>
+          <td class="action-buttons">
+            <a href="{% url 'ver_incidencia_departamento' incidencia.id %}" class="btn btn-sm btn-info">Ver</a>
+            <a href="{% url 'ver_incidencia_departamento' incidencia.id %}" class="btn btn-sm btn-secondary">Seguimiento</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No hay incidencias derivadas en este momento.</p>
+  </div>
+  {% endif %}
+
+  <div class="form-actions">
+    <a href="{% url 'dashboard_departamento' %}" class="btn btn-secondary">Volver</a>
+  </div>
+</div>
+{% endblock %}

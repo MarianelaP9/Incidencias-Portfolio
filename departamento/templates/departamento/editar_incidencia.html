@@ -1,0 +1,225 @@
+{% extends 'departamento/base_departamento.html' %} 
+{% load static %}
+
+{% block title %}Editar Incidencia{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="formulario-departamento">
+        <h2>Editar Incidencia #{{ inc.id }}</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'success' %}success{% else %}danger{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <form method="POST" class="form-edicion" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="nombre_incidencia">Título</label>
+                <input type="text" name="nombre_incidencia" value="{{ inc.nombre_incidencia }}" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="descripcion">Descripción</label>
+                <textarea name="descripcion" class="form-control" rows="5" required>{{ inc.descripcion }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="tipo_incidencia">Tipo de Incidencia</label>
+                <select name="tipo_incidencia" class="form-control" required>
+                    <option value="">Seleccione un tipo</option>
+                    {% for tipo in tipos_incidencia %}
+                        <option value="{{ tipo.id }}" {% if inc.tipo_incidencia.id == tipo.id %}selected{% endif %}>
+                            {{ tipo.nombre }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="ubicacion">Ubicación</label>
+                <input type="text" name="ubicacion" id="ubicacion" value="{{ inc.ubicacion|default_if_none:'' }}" 
+                       class="form-control" required placeholder="Ej: Las Condes, Avenida Kennedy, #1234">
+            </div>
+
+            <div class="form-group">
+                <label for="direccion_incidencia">Dirección</label>
+                <select name="direccion_incidencia" class="form-control" required>
+                    {% for direccion in direcciones %}
+                        <option value="{{ direccion.id }}" {% if inc.direccion_incidencia.id == direccion.id %}selected{% endif %}>
+                            {{ direccion.nombre_direccion }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="departamento_incidencia">Departamento</label>
+                <select name="departamento_incidencia" class="form-control" required>
+                    {% for departamento in departamentos %}
+                        <option value="{{ departamento.id }}" {% if inc.departamento_incidencia.id == departamento.id %}selected{% endif %}>
+                            {{ departamento.nombre_departamento }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="prioridad">Prioridad</label>
+                <select name="prioridad" class="form-control">
+                    <option value="Baja" {% if inc.prioridad == 'Baja' %}selected{% endif %}>Baja</option>
+                    <option value="Normal" {% if inc.prioridad == 'Normal' %}selected{% endif %}>Normal</option>
+                    <option value="Alta" {% if inc.prioridad == 'Alta' %}selected{% endif %}>Alta</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Datos del Vecino</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                    <input type="text" name="datos_vecino_nombre" value="{{ datos_vecino_nombre|default_if_none:'' }}" 
+                           placeholder="Nombre" class="form-control" style="flex:1; min-width:180px;">
+                    <input type="text" name="datos_vecino_celular" value="{{ datos_vecino_celular|default_if_none:'' }}" 
+                           placeholder="Celular" class="form-control" style="width:160px;">
+                    <input type="email" name="datos_vecino_email" value="{{ datos_vecino_email|default_if_none:'' }}" 
+                           placeholder="Email" class="form-control" style="flex:1; min-width:180px;">
+                </div>
+                <input type="hidden" name="datos_vecino" id="datos_vecino" value="{{ inc.datos_vecino|default_if_none:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Archivos Adjuntos</label>
+                
+                <div class="form-group">
+                    <label>Imagen actual:</label>
+                    {% if inc.imagen %}
+                        <div class="imagen-actual">
+                            <img src="{{ inc.imagen.url }}" alt="Imagen actual" width="200" style="border-radius:8px;">
+                            <small>Imagen actual - Subir nueva imagen para reemplazar</small>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No hay imagen actual</p>
+                    {% endif %}
+                    <input type="file" name="imagen" accept="image/*" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label>Video actual:</label>
+                    {% if inc.video %}
+                        <div class="archivo-actual">
+                            <a href="{{ inc.video.url }}" target="_blank" class="btn btn-sm btn-info">Ver</a>
+                            <small> - Subir nuevo video para reemplazar</small>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No hay video actual</p>
+                    {% endif %}
+                    <input type="file" name="video" accept="video/*" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label>Audio actual:</label>
+                    {% if inc.audio %}
+                        <div class="archivo-actual">
+                            <a href="{{ inc.audio.url }}" target="_blank" class="btn btn-sm btn-info">Escuchar audio actual</a>
+                            <small> - Subir nuevo audio para reemplazar</small>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No hay audio actual</p>
+                    {% endif %}
+                    <input type="file" name="audio" accept="audio/*" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                <a href="{% url 'dashboard_departamento' %}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ubicacionInput = document.getElementById('ubicacion');
+    const form = document.querySelector('form');
+    
+    function validarFormatoUbicacion(ubicacion) {
+        if (!ubicacion.trim()) return true;
+        
+        const partes = ubicacion.trim().split(',').map(p => p.trim());
+        if (partes.length !== 3) return false;
+        
+        const [comuna, calle, numero] = partes;
+        
+        return comuna.length > 0 && 
+               calle.length > 0 && 
+               numero.startsWith('#') && 
+               /^\d+$/.test(numero.slice(1));
+    }
+
+    function formatearUbicacion(ubicacion) {
+        return ubicacion.split(', ').map(parte => 
+            parte.replace(/\b\w/g, char => char.toUpperCase())
+        ).join(', ');
+    }
+
+    ubicacionInput.addEventListener('blur', function() {
+        const valor = this.value.trim();
+        if (valor && !validarFormatoUbicacion(valor)) {
+            setTimeout(() => {
+                alert('Formato incorrecto. Use: Comuna, Calle, #Número\n\nEjemplo: Las Condes, Avenida Kennedy, #1234');
+                setTimeout(() => this.focus(), 10);
+            }, 10);
+        } else if (valor) {
+            this.value = formatearUbicacion(valor);
+        }
+    });
+
+    form.addEventListener('submit', function(e) {
+        const ubicacion = ubicacionInput.value.trim();
+        
+        if (ubicacion && !validarFormatoUbicacion(ubicacion)) {
+            e.preventDefault();
+            alert('Formato de ubicación incorrecto\n\nUse: Comuna, Calle, #Número\nEjemplo: Las Condes, Avenida Kennedy, #1234');
+            ubicacionInput.focus();
+            return false;
+        }
+        
+        if (ubicacion) {
+            ubicacionInput.value = formatearUbicacion(ubicacion);
+        }
+    });
+
+    function actualizarDatosVecino() {
+        const nombre = document.querySelector('input[name="datos_vecino_nombre"]').value.trim();
+        const celular = document.querySelector('input[name="datos_vecino_celular"]').value.trim();
+        const email = document.querySelector('input[name="datos_vecino_email"]').value.trim();
+        const datosCombinados = `${nombre} - ${celular} - ${email}`;
+        document.getElementById('datos_vecino').value = datosCombinados;
+    }
+
+    document.querySelectorAll('input[name="datos_vecino_nombre"], input[name="datos_vecino_celular"], input[name="datos_vecino_email"]').forEach(input => {
+        input.addEventListener('input', actualizarDatosVecino);
+    });
+});
+</script>
+
+<style>
+.imagen-actual img {
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.archivo-actual {
+    margin-bottom: 10px;
+}
+
+.archivo-actual a {
+    margin-right: 10px;
+}
+</style>
+{% endblock %}

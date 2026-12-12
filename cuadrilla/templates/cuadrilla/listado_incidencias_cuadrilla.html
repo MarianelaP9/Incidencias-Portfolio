@@ -1,0 +1,61 @@
+{% extends 'base_cuadrilla.html' %} {% load static %}
+
+{% block title %}{{ titulo_lista }}{% endblock %}
+
+{% block content %}
+<div class="section-container">
+    <div class="section-header">
+        <h2>{{ titulo_lista }}</h2>
+        <p>Listado de incidencias asignadas a tu cuadrilla.</p>
+    </div>
+
+    <div class="table-responsive">
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Título</th>
+                    <th>Prioridad</th>
+                    <th>Ubicación</th>
+                    <th>Fecha Asignada</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inc in incidencias %}
+                <tr>
+                    <td>{{ inc.id }}</td>
+                    <td>{{ inc.nombre_incidencia }}</td>
+                    <td>{{ inc.get_prioridad_display }}</td>
+                    <td>{{ inc.ubicacion|default:"No indicada" }}</td>
+                    <td>{{ inc.fecha_derivacion|date:"d/m/Y H:i"|default:inc.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                    
+                    <td class="action-buttons">
+                        <a href="{% url 'cuadrilla_responder_incidencia' inc.id %}" class="btn btn-sm btn-info">Ver</a>
+                        
+                        {% if inc.estado == 'Derivada' %}
+                            <a href="{% url 'cuadrilla_tomar_incidencia' inc.id %}" class="btn btn-sm btn-primary">Tomar</a>
+                            <a href="{% url 'cuadrilla_responder_incidencia' inc.id %}" class="btn btn-sm btn-success">Finalizar</a>
+                            <a href="{% url 'cuadrilla_rechazar_incidencia' inc.id %}" class="btn btn-sm btn-danger" onclick="return confirm('¿Estás seguro de RECHAZAR esta incidencia?');">Rechazar</a>
+                        
+                        {% elif inc.estado == 'En proceso' %}
+                            <a href="{% url 'cuadrilla_responder_incidencia' inc.id %}" class="btn btn-sm btn-success">Finalizar Tarea</a>
+                        
+                        {% else %}
+                            <span class="text-muted">{{ inc.get_estado_display }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">No hay incidencias en este estado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+            <div class="form-actions" style="margin-top:12px;">
+                <a href="{% url 'dashboard_cuadrilla' %}" class="btn btn-secondary">Volver</a>
+            </div>
+</div>
+{% endblock %}

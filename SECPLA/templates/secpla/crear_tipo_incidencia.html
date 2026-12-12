@@ -1,0 +1,87 @@
+{% extends 'base_secpla.html' %}
+{% block title %}Crear Tipo de Incidencia{% endblock %}
+
+{% block content %}
+<div class="formulario-departamento">
+  <h2>Crear Nuevo Tipo de Incidencia</h2>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-danger{% endif %}">
+          {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="POST">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="nombre">Nombre del Tipo de Incidencia:</label>
+      <input type="text" name="nombre" id="nombre" required>
+    </div>
+    <div class="form-group">
+      <label for="descripcion">Descripción (opcional):</label>
+      <textarea name="descripcion" id="descripcion" rows="3"></textarea>
+    </div>
+    <div class="form-group">
+      <label for="id_direccion">Dirección asociada:</label>
+      <select name="direccion" id="id_direccion" required>
+        <option value="">Seleccione una dirección...</option>
+        {% for dir in direcciones %}
+          <option value="{{ dir.id }}">{{ dir.nombre_direccion }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="id_departamento">Departamento asociado:</label>
+      <select name="departamento" id="id_departamento" required>
+        <option value="">Seleccione una dirección primero...</option>
+      </select>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-secondary">Crear</button>
+      <a href="{% url 'listar_tipos_incidencia' %}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const direccionSelect = document.querySelector('#id_direccion');
+    const departamentoSelect = document.querySelector('#id_departamento');
+
+    const baseUrl = "{% url 'api_departamentos_por_direccion' 0 %}";
+
+    direccionSelect.addEventListener('change', function() {
+        const direccionId = this.value;
+        departamentoSelect.innerHTML = '<option value="">Cargando...</option>';
+        departamentoSelect.disabled = true;
+
+        if (direccionId) {
+            const fetchUrl = baseUrl.replace('0', direccionId); 
+
+            fetch(fetchUrl) 
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Respuesta del servidor no fue OK');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    departamentoSelect.innerHTML = '<option value="">Seleccione departamento</option>';
+                    data.forEach(dep => {
+                        departamentoSelect.add(new Option(dep.nombre, dep.id));
+                    });
+                    departamentoSelect.disabled = false;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    departamentoSelect.innerHTML = '<option value="">Error al cargar</option>';
+                });
+        } else {
+            departamentoSelect.innerHTML = '<option value="">Seleccione una dirección primero</option>';
+        }
+    });
+});
+</script>
+{% endblock %}

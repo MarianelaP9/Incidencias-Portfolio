@@ -1,0 +1,65 @@
+{% extends 'departamento/base_departamento.html' %}
+{% block title %}Incidencias Finalizadas - Departamento{% endblock %}
+
+{% block content %}
+<div class="section-container">
+  <div class="section-header">
+    <h2>Incidencias Finalizadas - Departamento</h2>
+  </div>
+  
+  <div class="stats-header">
+    <p><strong>Departamento:</strong> {{ usuario_activo.nombre }} {{ usuario_activo.apellido }}</p>
+    <p><strong>Total Finalizadas:</strong> {{ incidencias|length }}</p>
+    <p><strong>Eficiencia del Departamento:</strong> {{ porcentaje_eficiencia }}%</p>
+  </div>
+
+  {% if incidencias %}
+  <div class="table-responsive">
+    <table class="user-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre Incidencia</th>
+          <th>Descripción</th>
+          <th>Cuadrilla Ejecutora</th>
+          <th>Fecha Finalización</th>
+          <th>Tiempo Resolución</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for incidencia in incidencias %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ incidencia.nombre_incidencia }}</td>
+          <td>{{ incidencia.descripcion }}</td>
+          <td>
+            {% if incidencia.cuadrilla_asignada %}
+              {{ incidencia.cuadrilla_asignada.nombre }} {{ incidencia.cuadrilla_asignada.apellido }}
+            {% else %}
+              <span class="text-muted">No asignada</span>
+            {% endif %}
+          </td>
+          <td>{{ incidencia.fecha_finalizacion|date:"d/m/Y H:i" }}</td>
+          <td>{{ incidencia.tiempo_resolucion }} días</td>
+          <td class="action-buttons">
+            <a href="{% url 'ver_incidencia_departamento' incidencia.id %}" class="btn btn-sm btn-info">Ver Detalles</a>
+            <a href="{% url 'ver_evidencia_incidencia' incidencia.id %}" class="btn btn-sm btn-secondary">Evidencias</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>Aún no hay incidencias finalizadas.</p>
+  </div>
+  {% endif %}
+
+  <div class="form-actions">
+    <a href="{% url 'dashboard_departamento' %}" class="btn btn-secondary">Volver</a>
+    <a href="{% url 'reporte_finalizadas' %}" class="btn btn-primary">Generar Reporte</a>
+  </div>
+</div>
+{% endblock %}

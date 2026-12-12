@@ -1,0 +1,58 @@
+{% extends 'departamento/base_departamento.html' %}
+{% block title %}Incidencias Rechazadas - Departamento{% endblock %}
+
+{% block content %}
+<div class="section-container">
+  <div class="section-header">
+    <h2>Incidencias Rechazadas - Departamento</h2>
+  </div>
+  
+  <div class="stats-header">
+    <p><strong>Departamento:</strong> {{ usuario_activo.nombre }} {{ usuario_activo.apellido }}</p>
+    <p><strong>Total Rechazadas:</strong> {{ incidencias|length }}</p>
+  </div>
+
+  {% if incidencias %}
+  <div class="table-responsive">
+    <table class="user-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre Incidencia</th>
+          <th>Descripción</th>
+          <th>Motivo Rechazo</th>
+          <th>Fecha Rechazo</th>
+          <th>Rechazada Por</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for incidencia in incidencias %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ incidencia.nombre_incidencia }}</td>
+          <td>{{ incidencia.descripcion }}</td>
+          <td>{{ incidencia.motivo_rechazo|default:"No especificado" }}</td>
+          <td>{{ incidencia.fecha_rechazo|date:"d/m/Y H:i" }}</td>
+          <td>{{ incidencia.rechazada_por.nombre|default:"Sistema" }}</td>
+          <td class="action-buttons">
+            <a href="{% url 'ver_incidencia_departamento' incidencia.id %}" class="btn btn-sm btn-info">Ver</a>
+            <a href="{% url 'reabrir_incidencia' incidencia.id %}" class="btn btn-sm btn-success">Reabrir</a>
+            <a href="{% url 'editar_incidencia_departamento' incidencia.id %}" class="btn btn-sm btn-warning">Editar</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No hay incidencias rechazadas.</p>
+  </div>
+  {% endif %}
+
+  <div class="form-actions">
+    <a href="{% url 'dashboard_departamento' %}" class="btn btn-secondary">Volver</a>
+  </div>
+</div>
+{% endblock %}

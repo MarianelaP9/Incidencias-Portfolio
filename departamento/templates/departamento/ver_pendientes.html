@@ -1,0 +1,71 @@
+{% extends 'departamento/base_departamento.html' %}
+{% block title %}Incidencias Pendientes{% endblock %}
+
+{% block content %}
+<div class="section-container">
+  <div class="section-header">
+    <h2>Listado de Incidencias Pendientes</h2>
+    <p>Incidencias con estado "Abierta" asignadas a tu departamento.</p>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'success' %}success{% else %}danger{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="table-responsive">
+    <table class="user-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Título</th>
+          <th>Territorial</th>
+          <th>Prioridad</th>
+          <th>Fecha Creación</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inc in incidencias %}
+          <tr>
+            <td>{{ inc.id }}</td>
+            <td>{{ inc.nombre_incidencia }}</td>
+            <td>{{ inc.territorial_creador.nombre|default:'N/A' }}</td>
+            <td>{{ inc.get_prioridad_display }}</td>
+            <td>{{ inc.fecha_creacion|date:"d/m/Y" }}</td>
+            <td class="action-buttons">
+              <form action="{% url 'derivar_incidencia' inc.id %}" method="POST" class="inline-form">
+                {% csrf_token %}
+                <select name="cuadrilla_id" class="form-control" required>
+                  <option value="">Seleccionar Cuadrilla...</option>
+                  {% for c in cuadrillas %}
+                    <option value="{{ c.id }}">{{ c.nombre }} {{ c.apellido }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm btn-primary">Derivar</button>
+              </form>
+              
+              <a href="{% url 'rechazar_incidencia' inc.id %}" class="btn btn-sm btn-danger" onclick="return confirm('¿Seguro que deseas rechazar esta incidencia?');">
+                Rechazar
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center">
+              No hay incidencias pendientes.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="form-actions">
+    <a href="{% url 'dashboard_departamento' %}" class="btn btn-secondary">Volver</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base_secpla.html' %}
+{% block title %}Listado de Encuestas{% endblock %}
+
+{% block content %}
+<div class="section-container">
+  <div class="section-header">
+    <h2>Listado de Encuestas</h2>
+    <a href="{% url 'crear_encuesta' %}" class="btn btn-primary">Crear</a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="user-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre</th>
+          <th>Ubicación</th>
+          <th>Prioridad</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in encuestas %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>
+              {{ e.nombre_encuesta }}<br>
+              {% if e.imagen %}
+                <img src="{{ e.imagen.url }}" alt="Imagen de encuesta" width="150">
+              {% else %}
+                <span class="text-muted">Sin imagen</span>
+              {% endif %}
+            </td>
+            <td>{{ e.ubicacion }}</td>
+            <td>{{ e.prioridad }}</td>
+            <td>
+              {% if e.categoria == 'Vigente' %}
+                <span class="estado-activo">{{ e.categoria }}</span>
+              {% else %}
+                <span class="estado-inactivo">{{ e.categoria }}</span>
+              {% endif %}
+            </td>
+            <td class="action-buttons">
+              <a href="{% url 'ver_encuesta' e.id %}" class="btn btn-sm btn-info">Ver</a>
+              {% if e.categoria == 'Bloqueada' %}
+                <a href="{% url 'editar_encuesta' e.id %}" class="btn btn-sm btn-warning">Editar</a>
+                <form method="post" action="{% url 'activar_encuesta' e.id %}" class="inline-form">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-success">Activar</button>
+                </form>
+              {% elif e.categoria == 'Vigente' %}
+                <form method="post" action="{% url 'bloquear_encuesta' e.id %}" class="inline-form">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-warning">Bloquear</button>
+                </form>
+              {% endif %}
+			  <form method="post" action="{% url 'eliminar_encuesta' e.id %}" class="inline-form" 
+				   onsubmit="return confirm('¿Eliminar definitivamente la encuesta {{ e.nombre_encuesta }}? Esta acción no se puede deshacer.');">
+			    {% csrf_token %}
+			    <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+			  </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">No hay encuestas registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top: 20px;">
+    <a href="{% url 'vista_secpla' %}" class="btn btn-secondary">Volver</a>
+  </div>
+</div>
+{% endblock %}

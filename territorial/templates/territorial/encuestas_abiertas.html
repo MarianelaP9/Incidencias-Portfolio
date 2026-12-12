@@ -1,0 +1,57 @@
+{% extends 'base_territorial.html' %}
+{% block title %}Encuestas Abiertas{% endblock %}
+
+{% block content %}
+<div class="section-container">
+  <h2>Encuestas Abiertas</h2>
+
+  <div class="table-responsive">
+    <table class="user-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre</th>
+          <th>Ubicación</th>
+          <th>Prioridad</th>
+          <th>Preguntas</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in encuestas %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ e.nombre_encuesta }}</td>
+            <td>{{ e.ubicacion }}</td>
+            <td>{{ e.prioridad }}</td>
+            <td>
+              {% if e.preguntas.all %}
+                <ul class="preguntas-list">
+                  {% for p in e.preguntas.all %}
+                    <li>{{ p.texto }}</li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <span class="text-muted">Sin preguntas</span>
+              {% endif %}
+            </td>
+            <td class="action-buttons">
+              <a href="{% url 'ver_encuesta' e.id %}" class="btn btn-sm btn-info">Ver</a>
+              {% if perfil == 'Territorial' and e.estado == 'Abierta' %}
+                <form method="post" action="{% url 'derivar_encuesta' e.id %}" class="inline-form">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-primary">Derivar</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">No hay encuestas abiertas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <a href="{% url 'vista_territorial' %}" class="ver-todo">Volver</a>
+</div>
+{% endblock %}

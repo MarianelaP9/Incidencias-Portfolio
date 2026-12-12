@@ -1,0 +1,68 @@
+{% extends 'cuadrilla/base_cuadrilla.html' %}
+{% block title %}Dashboard Cuadrilla{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+  <h1>Bienvenido/a, {{ request.session.usuario_activo.nombre }} {{ request.session.usuario_activo.apellido }}</h1>
+  <h3>Perfil: Cuadrilla</h3>
+</div>
+
+<div class="section-container">
+  <h2>Resumen de Incidencias</h2>
+  <div class="stats-container">
+    <div class="card">Pendientes: {{ resumen.pendientes }}</div>
+    <div class="card">En Proceso: {{ resumen.en_proceso }}</div>
+    <div class="card">Finalizadas: {{ resumen.finalizadas }}</div>
+    <div class="card">Rechazadas: {{ resumen.rechazadas }}</div>
+  </div>
+</div>
+
+<div class="section-container">
+  <div class="section-header">
+    <h2>Últimas Incidencias</h2>
+  </div>
+
+  <div class="table-responsive">
+    <table class="user-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          <th>Creador</th>
+          <th>Prioridad</th>
+          <th>Fecha</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in incidencias_pendientes %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ i.nombre_incidencia }}</td>
+            <td>{{ i.descripcion|truncatewords:10 }}</td>
+            <td>{{ i.territorial_creador.nombre|default:'N/A' }}</td>
+            <td>{{ i.get_prioridad_display }}</td>
+            <td>{{ i.fecha_creacion|date:"d/m/Y" }}</td>
+            <td>
+              {% if i.estado == "Finalizada" or i.estado == "Cerrada" %}
+                <span class="estado-activo">{{ i.estado }}</span>
+              {% elif i.estado == "Rechazada" %}
+                <span class="estado-inactivo">{{ i.estado }}</span>
+              {% else %}
+                <span class="estado-pendiente">{{ i.estado }}</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="text-center">No hay incidencias pendientes.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <a href="{% url 'cua_listar_incidencias' %}" style="color: #007bff; text-decoration: none; font-weight: bold; display: block; margin-top: 10px;">Ver todo</a>
+</div>
+
+{% endblock %}

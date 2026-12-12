@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Mi aplicación{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/compiled.css' %}">
+  {% block extra_styles %}{% endblock %}
+</head>
+<body>
+  {% block content %}
+  {% endblock %}
+</body>
+</html>

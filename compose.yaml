@@ -1,0 +1,19 @@
+name: incidencias-portfolio
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: incidencias_portfolio
+      POSTGRES_USER: incidencias_portfolio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ejecute scripts/init_demo.py}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - demo_database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U incidencias_portfolio -d incidencias_portfolio"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+volumes:
+  demo_database:
