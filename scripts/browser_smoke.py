@@ -47,6 +47,7 @@ try:
             text=page.locator('body').inner_text()
             assert 'Traceback' not in text and 'No tienes permisos' not in text,'Role page failed'
         c=context();page=c.new_page();page.goto(base)
+        assert page.locator('img').evaluate_all('(images) => images.every(image => image.complete && image.naturalWidth > 0)'), 'Homepage image did not load'
         page.screenshot(path=str(out/'inicio.png'),full_page=True);record('Homepage with neutral branding');c.close()
         for key in ['secpla','direccion','departamento','territorial','cuadrilla']:
             c=context();page=c.new_page();login(page,key);page.wait_for_timeout(250)
